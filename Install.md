@@ -105,8 +105,8 @@ apt-get update
 yum install zabbix-proxy-mysql
 ```
 ## 2. 创建数据库操作
-- 1. 创建数据库和用户
-- 2. 导入初始schema
+- 创建数据库和用户
+- 导入初始schema
 ```
 # 检查具体版本
 rpm -q zabbix-proxy-mysql
