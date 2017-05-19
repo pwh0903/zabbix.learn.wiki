@@ -113,3 +113,45 @@ zabbix agent检测agent item
 ### 4. 定义删除主机的动作
 ![](https://www.zabbix.com/documentation/3.2/_media/manual/discovery/network_discovery/disc_action_3.png)
 ![](https://www.zabbix.com/documentation/3.2/_media/manual/discovery/network_discovery/disc_action_3b.png)
+
+## 活动的agent自动注册
+- agent可以自动向server注册, 然后server开始监控它们
+配置
+```
+vi zabbix_agentd.conf
+# 指定服务器
+ServerActive=10.0.0.1
+
+# 主机元数据, 两种方式
+HostMetadata=Linux    21df83bf21bf0be663090bb8d4128558ab9b95fba66a6dbf834f8b91ae5e08ae
+HostMetadataItem=system.uname
+```
+
+# 低级发现
+- [官方文档](https://www.zabbix.com/documentation/3.2/manual/discovery/low_level_discovery)
+- 让server根据不同实例自动创建items/triggers/graphs
+- zabbix自带支持六种类型的自动发现
+文件系统, 网络接口, CPU, SNMP OID, ODBC SQL, windows服务
+- 只要遵循特定的json协议, 用户可以自定义发现的类型
+- 自动发现流程大概结构
+1. 配置 > 模板 > 自动发现, 包括需要发现的实例和根据发现的值要创建的item/trigger/graph
+2. 服务器根据定义的要求向agent请求数据, agent返回json形式的数据
+3. 返回的数据包含一系列宏和值的键值对, 如 "{#IFNAME}" → "lo"
+4. 服务器接收到数据后, 根据定义的规则接受/过滤信息
+
+## 文件系统自动发现
+![](https://www.zabbix.com/documentation/3.2/_media/manual/discovery/low_level_discovery/lld_rule_fs.png)
+![](https://www.zabbix.com/documentation/3.2/_media/manual/discovery/low_level_discovery/lld_rule_fs2.png)
+
+## ..许多示例
+
+## 创建自定义的LLD规则
+- 需要返回json格式的数据
+```
+{
+  "data":[
+  { "{#FSNAME}":"/",                           "{#FSTYPE}":"rootfs"   },
+  { "{#FSNAME}":"/sys",                        "{#FSTYPE}":"sysfs"    },
+  ]
+}
+```
